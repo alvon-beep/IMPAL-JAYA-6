@@ -114,6 +114,7 @@ const authPage = ref(initialRoute.authPage);
 const redirectTarget = ref(initialRoute.target || null);
 
 const isLoggedIn = computed(() => Boolean(userProfileStore.email || userProfileStore.id_akun));
+const isAdminUser = computed(() => isLoggedIn.value && isAdminSession());
 
 function navigateTo(targetPage) {
   if ((targetPage === 'profile' || targetPage === 'community') && !isLoggedIn.value) {
@@ -891,6 +892,21 @@ function goHome() {
   navigateTo('home');
 }
 
+function handleOpenUserDashboard() {
+  admin.value = false;
+  authPage.value = null;
+  page.value = 'home';
+  window.scrollTo(0, 0);
+}
+
+function openAdminPanel() {
+  if (!isAdminSession()) return;
+  authPage.value = null;
+  redirectTarget.value = null;
+  admin.value = true;
+  window.scrollTo(0, 0);
+}
+
 const navItems = [
   { id: 'community', icon: 'book', label: 'Komunitas' },
   { id: 'home', icon: 'home', label: 'Beranda' },
@@ -921,6 +937,7 @@ onBeforeUnmount(() => {
     @update-lessons="handleAdminLessonsUpdated"
     @moderation-updated="handleAdminModerationUpdated"
     @delete-report="handleDeleteReportById"
+    @open-dashboard="handleOpenUserDashboard"
     @exit="handleLogout"
   />
   <AuthPage
@@ -1009,6 +1026,17 @@ onBeforeUnmount(() => {
               <span class="text-xs font-semibold text-[#263b3e] leading-tight">Pengunjung</span>
               <span class="text-[11px] text-[#54615b] leading-tight">Belum masuk</span>
             </div>
+            <button
+              v-if="isAdminUser"
+              class="flex items-center gap-1.5 px-3 min-h-[40px] border border-[#285765] bg-[#edce7e] text-[#263b3e] text-xs font-semibold hover:bg-[#285765] hover:text-[#f8f8f1] transition"
+              type="button"
+              aria-label="Buka Panel Admin"
+              title="Kembali ke Panel Admin"
+              @click="openAdminPanel"
+            >
+              <AppIcon name="shield" :size="14" />
+              <span>Panel Admin</span>
+            </button>
             <button
               class="flex items-center gap-1.5 px-3 min-h-[40px] border border-[#aeb9ae] bg-[#fafaf5] text-[#285765] text-xs font-semibold hover:border-[#285765] hover:bg-[#285765] hover:text-[#f8f8f1] transition"
               type="button"

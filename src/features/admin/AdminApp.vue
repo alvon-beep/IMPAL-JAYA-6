@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import AppIcon from '../../components/common/AppIcon.vue';
 import { fetchAdminDashboard, fetchAdminProfil } from './adminApi';
 import { userProfileStore } from '../auth/authStore';
 import AdminToast from './components/AdminToast.vue';
@@ -17,7 +18,7 @@ const props = defineProps({
   initialPage: { type: String, default: 'dashboard' },
 });
 
-const emit = defineEmits(['delete-report', 'update-lessons', 'moderation-updated', 'exit']);
+const emit = defineEmits(['delete-report', 'update-lessons', 'moderation-updated', 'open-dashboard', 'exit']);
 
 const MENU = [
   { key: 'dashboard', label: 'Dashboard', path: '/admin' },
@@ -114,6 +115,11 @@ function navigate(target) {
   }
 }
 
+function goToMainDashboard() {
+  menuOpen.value = false;
+  emit('open-dashboard');
+}
+
 function handlePopState() {
   page.value = pageFromPath();
 }
@@ -175,6 +181,15 @@ const pageTitle = computed(() => MENU.find((m) => m.key === page.value)?.label |
       </nav>
       <div class="adm-sidebar-foot">
         <strong>{{ adminName }}</strong>
+        <button
+          type="button"
+          class="adm-dashboard-btn"
+          title="Kembali ke dashboard utama PoluSee"
+          @click="goToMainDashboard"
+        >
+          <AppIcon name="home" :size="15" />
+          <span>Kembali ke Dashboard</span>
+        </button>
         <button type="button" class="adm-logout" @click="emit('exit')">Keluar admin</button>
       </div>
     </aside>
@@ -182,11 +197,22 @@ const pageTitle = computed(() => MENU.find((m) => m.key === page.value)?.label |
     <div class="adm-main">
       <header class="adm-topbar">
         <button type="button" class="adm-burger" aria-label="Buka menu" @click="menuOpen = !menuOpen">☰</button>
-        <div>
+        <div class="adm-topbar-title">
           <small>POLUSEE · RUANG PANTAU UDARA &amp; KESEHATAN</small>
           <strong>{{ pageTitle }}</strong>
         </div>
-        <button type="button" class="adm-refresh" @click="loadDashboard">Segarkan</button>
+        <div class="adm-topbar-actions">
+          <button
+            type="button"
+            class="adm-topbar-home"
+            title="Kembali ke dashboard utama PoluSee"
+            @click="goToMainDashboard"
+          >
+            <AppIcon name="home" :size="15" />
+            <span>Dashboard Utama</span>
+          </button>
+          <button type="button" class="adm-refresh" @click="loadDashboard">Segarkan</button>
+        </div>
       </header>
 
       <main class="adm-content">
@@ -244,11 +270,16 @@ const pageTitle = computed(() => MENU.find((m) => m.key === page.value)?.label |
 .adm-nav-item:hover { background: #e8eadf; }
 .adm-nav-item.active { background: #fafaf5; border-left-color: #edce7e; font-weight: 600; }
 .adm-sidebar-foot { padding: 16px 20px; border-top: 1px solid #d6dbd0; font-size: 13px; }
-.adm-logout { display: block; margin-top: 8px; background: none; border: 0; padding: 0; color: #285765; text-decoration: underline; cursor: pointer; font: inherit; }
+.adm-dashboard-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 9px 12px; background: #fafaf5; border: 1px solid #aeb9ae; color: #285765; font: inherit; font-weight: 600; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.adm-dashboard-btn:hover { background: #285765; border-color: #285765; color: #f8f8f1; }
+.adm-logout { display: block; margin-top: 10px; background: none; border: 0; padding: 0; color: #285765; text-decoration: underline; cursor: pointer; font: inherit; }
 .adm-main { flex: 1; min-width: 0; }
 .adm-topbar { display: flex; align-items: center; gap: 16px; padding: 14px 28px; border-bottom: 1px solid #d6dbd0; background: #f8f8f1; }
-.adm-topbar > div { flex: 1; }
+.adm-topbar-title { flex: 1; min-width: 0; }
 .adm-topbar small { display: block; font-size: 11px; letter-spacing: 0.06em; color: #54615b; }
+.adm-topbar-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.adm-topbar-home { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; background: #fafaf5; border: 1px solid #aeb9ae; color: #285765; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.adm-topbar-home:hover { background: #285765; border-color: #285765; color: #f8f8f1; }
 .adm-refresh { background: none; border: 0; color: #285765; cursor: pointer; font: inherit; }
 .adm-burger { display: none; background: none; border: 1px solid #aeb9ae; padding: 4px 10px; font-size: 18px; cursor: pointer; }
 .adm-content { padding: 24px 28px 48px; }
@@ -257,5 +288,6 @@ const pageTitle = computed(() => MENU.find((m) => m.key === page.value)?.label |
   .adm-sidebar.open { transform: translateX(0); box-shadow: 6px 0 0 rgba(40, 87, 101, 0.25); }
   .adm-burger { display: inline-block; }
   .adm-topbar, .adm-content { padding-left: 16px; padding-right: 16px; }
+  .adm-topbar-home span { display: none; }
 }
 </style>
